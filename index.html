@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>ماسح برو | Barcode Pro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--text:#f4f7fb;--muted:#a9b7ca;--accent:#46d6b0;--line:#26364d;--danger:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1b3851 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#46d6b0,#2686cb);display:grid;place-items:center;color:#071522;font-size:24px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.pill{font-size:11px;color:var(--accent);border:1px solid #286c62;border-radius:99px;padding:6px 9px}
+.hero{margin:12px 0 18px}.hero h2{font-size:25px;line-height:1.35;margin:0 0 7px}.hero p{color:var(--muted);font-size:14px;margin:0;line-height:1.7}
+.card{background:linear-gradient(180deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 14px 34px #0003}
+#reader{width:100%;overflow:hidden;border-radius:15px;background:#080e18;min-height:220px}#reader video{object-fit:cover;border-radius:15px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+button,.upload{border:0;border-radius:14px;padding:13px 12px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;text-align:center}
+.primary{background:var(--accent);color:#062018}.secondary,.upload{background:var(--panel2);color:var(--text);border:1px solid #30445e}.upload input{display:none}
+.status{font-size:13px;color:var(--muted);margin:12px 2px 0;line-height:1.6;min-height:22px}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.result-head h3{margin:0;font-size:17px}.tag{color:var(--accent);font-size:11px;background:#153c39;padding:5px 9px;border-radius:99px}
+.code{direction:ltr;text-align:left;font:600 14px ui-monospace,monospace;word-break:break-all;background:#0a1422;padding:12px;border-radius:12px;margin:13px 0}
+.product{display:flex;gap:13px;align-items:flex-start}.product img{width:86px;height:86px;object-fit:contain;background:#fff;border-radius:12px;padding:5px}.product h3{margin:0 0 6px;font-size:17px}.product p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.spec{background:#0c1727;border:1px solid #23344b;padding:11px;border-radius:12px;min-width:0}.spec small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.spec strong{font-size:13px;overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.hidden{display:none!important}.history-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:13px}.history-item:last-child{border:0}.history-item span:first-child{direction:ltr;text-align:left;overflow-wrap:anywhere}.link{color:var(--accent);text-decoration:none}
+footer{text-align:center;color:#75869d;font-size:11px;padding:14px 4px}
+@media(max-width:370px){.actions,.grid{grid-template-columns:1fr}.hero h2{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo">▥</div><div><h1>ماسح برو</h1><p>Barcode Pro · ماسح الأكواد الذكي</p></div></div>
+    <span class="pill">نسخة تجريبية</span>
+  </header>
+  <section class="hero">
+    <h2>امسح الكود… واعرف تفاصيله</h2>
+    <p>امسح بالكاميرا أو اختر لقطة شاشة/صورة من المتصفح. سنبحث عن مواصفات المنتج وصورته وبلد المنشأ، ونوفر بحثًا عن السعر.</p>
+  </section>
+  <section class="card">
+    <div id="reader"></div>
+    <div class="actions">
+      <button class="primary" id="startBtn">ابدأ المسح بالكاميرا</button>
+      <button class="secondary" id="stopBtn" disabled>إيقاف الكاميرا</button>
+      <label class="upload">اختيار صورة كود<input id="fileInput" type="file" accept="image/*"></label>
+      <button class="secondary" id="pasteBtn">لصق رقم الكود</button>
+    </div>
+    <p class="status" id="status">اضغط «ابدأ المسح» واسمح للمتصفح باستخدام الكاميرا.</p>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <div class="result-head"><h3>نتيجة المسح</h3><span class="tag" id="kind">تم التعرف</span></div>
+    <div class="code" id="codeValue"></div>
+    <div id="productArea"></div>
+  </section>
+
+  <section class="card hidden" id="historyCard">
+    <div class="result-head"><h3>آخر الأكواد</h3><button class="secondary" id="clearHistory" style="padding:7px 10px;font-size:11px">مسح السجل</button></div>
+    <div id="history"></div>
+  </section>
+  <section class="card">
+    <h3 style="font-size:15px;margin:0 0 8px">ملاحظات مهمة</h3>
+    <p class="note">• يدعم الإصدار التجريبي QR والأنواع الشائعة من الباركود مثل EAN وUPC وCode 128 حسب دعم مكتبة المسح.<br>• الباركود غالبًا رقم تعريف فقط، وليس ملف مواصفات كاملًا. تظهر بيانات المنتج عندما تكون مسجلة في قواعد البيانات العامة.<br>• لقراءة كود ظاهر في صفحة أخرى: التقط لقطة شاشة ثم اخترها من «اختيار صورة كود». لا يسمح Chrome لموقع عادي بقراءة تبويب آخر تلقائيًا.</p>
+  </section>
+  <footer>ماسح برو · يعمل من المتصفح على الهاتف</footer>
+</main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let scanner=null, running=false, lastCode="";
+function status(t){$("status").textContent=t}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showResult(code, format="كود"){
+  lastCode=String(code).trim(); if(!lastCode)return;
+  $("resultCard").classList.remove("hidden"); $("codeValue").textContent=lastCode; $("kind").textContent=format;
+  $("productArea").innerHTML='<p class="note">جارٍ البحث عن بيانات هذا الكود…</p>';
+  addHistory(lastCode);
+  lookup(lastCode);
+}
+function searchLinks(code){
+ const q=encodeURIComponent(code);
+ return `<div class="actions"><a class="upload" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${q}">البحث عن السعر</a><a class="upload" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">بحث شامل عن المنتج</a></div>`;
+}
+async function lookup(code){
+ if(/^(https?:\/\/|www\.)/i.test(code)){
+   const url=code.startsWith("www.")?"https://"+code:code;
+   let safe;try{safe=new URL(url).href}catch(e){safe="#"}
+   $("productArea").innerHTML=`<p class="note">هذا الـ QR يحتوي على رابط:</p><p><a class="link" href="${esc(safe)}" target="_blank" rel="noopener">فتح الرابط بأمان ↗</a></p>`;return;
+ }
+ if(/^\d{8,14}$/.test(code)){
+  const bases=["https://world.openfoodfacts.org","https://world.openbeautyfacts.org","https://world.openpetfoodfacts.org","https://world.openproductsfacts.org"];
+  for(const base of bases){
+   try{
+    const r=await fetch(base+"/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,product_name_ar,brands,brand_owner,manufacturing_places,origins,countries,quantity,product_quantity,product_quantity_unit,categories,image_front_url,image_front_small_url,image_url,ingredients_text,ingredients_text_ar,nutriscore_grade,nutriments,stores,packaging,labels");
+    if(!r.ok)continue;const j=await r.json();if(j.status===1&&j.product){renderProduct(j.product,base);return;}
+   }catch(e){}
+  }
+ }
+ if(/^\d{10,13}$/.test(code)){
+  try{const r=await fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+encodeURIComponent(code));const j=await r.json();if(j.items?.length){renderBook(j.items[0].volumeInfo);return}}catch(e){}
+ }
+ $("productArea").innerHTML='<p class="note">تمت قراءة الكود، لكن لم نعثر على سجل مطابق في قواعد البيانات المجانية التي جربناها. يمكنك البحث عنه على الويب.</p>'+searchLinks(code);
+}
+function renderProduct(p,base){
+ const name=p.product_name_ar||p.product_name||p.generic_name||"منتج بدون اسم مسجل";
+ const img=p.image_front_url||p.image_url||p.image_front_small_url||"";
+ const maker=p.brand_owner||p.brands||"غير مسجل";
+ const origin=p.origins||p.manufacturing_places||p.countries||"غير مسجل";
+ const fields=[
+ ["الشركة / العلامة المصنعة",maker],["بلد المنشأ",origin],["الكمية",p.quantity],
+ ["الفئة",p.categories], ["أماكن البيع المسجلة",p.stores], ["التغليف",p.packaging],
+ ["المكونات",p.ingredients_text_ar||p.ingredients_text], ["التصنيف الغذائي",p.nutriscore_grade],
+ ["الطاقة لكل 100 جم",p.nutriments?.["energy-kcal_100g"]?p.nutriments["energy-kcal_100g"]+" kcal":""]
+ ].filter(x=>x[1]);
+ const source=base.replace("https://","");
+ $("productArea").innerHTML=`<div class="product">${img?`<img src="${esc(img)}" alt="صورة المنتج" referrerpolicy="no-referrer">`:""}<div><h3>${esc(name)}</h3><p>الشركة: ${esc(maker)}</p><p>بلد المنشأ: ${esc(origin)}</p></div></div><div class="grid">${fields.map(x=>`<div class="spec"><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join("")}</div>${searchLinks(lastCode)}<p class="note">المصدر: <a class="link" href="${esc(base)}" target="_blank" rel="noopener">${esc(source)}</a>. السعر ليس حقلًا مضمونًا في قواعد البيانات؛ زر «البحث عن السعر» يبحث عنه على الويب وقد تختلف الأسعار حسب البلد والمتجر.</p>`;
+}
+function renderBook(b){
+ const authors=(b.authors||[]).join("، ");const fields=[["المؤلفون",authors],["الناشر",b.publisher],["تاريخ النشر",b.publishedDate],["عدد الصفحات",b.pageCount],["التصنيفات",(b.categories||[]).join("، ")],["اللغة",b.language]].filter(x=>x[1]);
+ $("productArea").innerHTML=`<div class="product">${b.imageLinks?.thumbnail?`<img src="${esc(b.imageLinks.thumbnail)}" alt="غلاف الكتاب">`:""}<div><h3>${esc(b.title||"كتاب")}</h3><p>${esc(b.subtitle||"")}</p></div></div><div class="grid">${fields.map(x=>`<div class="spec"><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join("")}</div>${searchLinks(lastCode)}<p class="note">المصدر: Google Books.</p>`;
+}
+async function start(){
+ if(!window.Html5Qrcode){status("تعذر تحميل مكتبة المسح. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.");return}
+ try{
+  if(!scanner) scanner=new Html5Qrcode("reader");
+  await scanner.start({facingMode:"environment"},{fps:12,qrbox:(w,h)=>({width:Math.min(w*0.82,320),height:Math.min(h*0.45,170)}),aspectRatio:1.4},
+    (decoded,meta)=>{if(decoded!==lastCode){showResult(decoded,meta?.result?.format?.formatName||"تم التعرف");status("تمت قراءة الكود بنجاح.");}},
+    ()=>{});
+  running=true;$("startBtn").disabled=true;$("stopBtn").disabled=false;status("الكاميرا تعمل… قرّب الكود داخل الإطار.");
+ }catch(e){status("لم نتمكن من تشغيل الكاميرا. تأكد من إذن الكاميرا وافتح التطبيق عبر HTTPS. "+(e.message||""))}
+}
+async function stop(){if(scanner&&running){try{await scanner.stop();}catch(e){}running=false;$("startBtn").disabled=false;$("stopBtn").disabled=true;status("تم إيقاف الكاميرا.")}}
+$("startBtn").onclick=start;$("stopBtn").onclick=stop;
+$("fileInput").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(!scanner)scanner=new Html5Qrcode("reader");const result=await scanner.scanFile(f,true);showResult(result,"من صورة");status("تمت قراءة الكود من الصورة.");}catch(err){status("لم يتم العثور على كود واضح في الصورة.")}e.target.value=""});
+$("pasteBtn").onclick=()=>{const v=prompt("اكتب أو الصق رقم الباركود أو محتوى QR:");if(v)showResult(v,"إدخال يدوي")};
+function addHistory(code){let a=JSON.parse(localStorage.getItem("bp_history")||"[]");a=[code,...a.filter(x=>x!==code)].slice(0,8);localStorage.setItem("bp_history",JSON.stringify(a));drawHistory()}
+function drawHistory(){let a=JSON.parse(localStorage.getItem("bp_history")||"[]");$("historyCard").classList.toggle("hidden",!a.length);$("history").innerHTML=a.map(x=>`<div class="history-item"><span>${esc(x)}</span><button class="secondary" style="padding:5px 9px;font-size:11px" onclick="showResult(${JSON.stringify(x)} ,'من السجل')">عرض</button></div>`).join("")}
+$("clearHistory").onclick=()=>{localStorage.removeItem("bp_history");drawHistory()};
+drawHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
